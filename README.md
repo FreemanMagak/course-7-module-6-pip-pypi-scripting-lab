@@ -50,7 +50,7 @@ source venv/bin/activate  # macOS/Linux
 venv\Scripts\activate   # Windows
 ```
 
-Install any required dependencies:
+Install the runtime dependency:
 
 ```bash
 pip install -r requirements.txt
@@ -84,46 +84,21 @@ You will implement a script with the following design principles:
 
 ### Task 3: Develop and Run Your Script
 
-#### Step 1: Create a script called `generate_log.py`
+#### Step 1: Fetch API data and write a log
 
-```python
-from datetime import datetime
-
-log_data = ["User logged in", "User updated profile", "Report exported"]
-filename = f"log_{datetime.now().strftime('%Y%m%d')}.txt"
-
-with open(filename, "w") as file:
-    for entry in log_data:
-        file.write(f"{entry}\n")
-
-print(f"Log written to {filename}")
-```
-
-#### Step 2: Add an API integration using `requests`
-
-```python
-import requests
-
-def fetch_data():
-    response = requests.get("https://jsonplaceholder.typicode.com/posts/1")
-    if response.status_code == 200:
-        return response.json()
-    return {}
-
-if __name__ == "__main__":
-    post = fetch_data()
-    print("Fetched Post Title:", post.get("title", "No title found"))
-```
-
-#### Step 3: Track your dependencies
-
-After installing any packages with `pip install ...`, run:
+Run the tool from the repository root:
 
 ```bash
-pip freeze > requirements.txt
+python lib/generate_log.py
 ```
 
----
+The script fetches a post from JSONPlaceholder, prints its title, and writes
+the post ID and title to a date-stamped `log_YYYYMMDD.txt` file.
+
+#### Step 2: Track your dependencies
+
+The runtime dependency is listed in `requirements.txt`. Install it with
+`pip install -r requirements.txt` to reproduce the environment.
 
 ## Best Practices
 
