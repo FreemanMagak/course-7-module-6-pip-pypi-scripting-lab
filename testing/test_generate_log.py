@@ -1,9 +1,11 @@
 # testing/test_generate_log.py
 
 import os
+from unittest.mock import Mock
+
 import pytest
 from datetime import datetime
-from lib.generate_log import generate_log
+from lib.generate_log import fetch_data, generate_log, main
 
 @pytest.fixture
 def log_data():
@@ -43,3 +45,30 @@ def test_empty_log_list_creates_empty_file():
         content = file.read()
     assert content == ""
     os.remove(filename)
+
+
+def test_fetch_data_returns_api_response(monkeypatch):
+    response = Mock()
+    response.json.return_value = {"id": 1, "title": "Sample post"}
+    get = Mock(return_value=response)
+    monkeypatch.setattr("lib.generate_log.requests.get", get)
+
+    assert fetch_data() == {"id": 1, "title": "Sample post"}
+    get.assert_called_once_with(
+        "https://jsonplaceholder.typicode.com/posts/1",
+        timeout=10,
+    )
+    response.raise_for_status.assert_called_once_with()
+
+
+def test_main_writes_fetched_post_to_log(tmp_path, monkeypatch):
+    monkeypatch.chdir(tmp_path)
+    monkeypatch.setattr(
+        "lib.generate_log.fetch_data",
+        lambda: {"id": 1, "title": "Sample post"},
+    )
+
+    filename = main()
+
+    with open(filename, encoding="utf-8") as file:
+        assert file.read().splitlines() == ["Post ID: 1", "Post title: Sample post"]
